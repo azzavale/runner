@@ -1,0 +1,51 @@
+{
+  "name": "runner",
+  "version": "0.1.0",
+  "description": "AI-native productivity desktop app powered by Claude Code",
+  "main": "dist/main/index.js",
+  "license": "Apache-2.0",
+  "author": "Runner Contributors",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:main\" \"npm run dev:renderer\"",
+    "dev:main": "tsx watch src/main/index.ts",
+    "dev:renderer": "vite",
+    "build": "npm run build:main && npm run build:renderer && npm run build:pty-host",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
+    "build:pty-host": "tsc -p tsconfig.pty-host.json",
+    "package": "electron-builder",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.1.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-webgl": "^0.18.0",
+    "@xterm/xterm": "^5.5.0",
+    "better-sqlite3": "^11.0.0",
+    "chokidar": "^4.0.0",
+    "electron-store": "^8.0.0",
+    "gray-matter": "^4.0.3",
+    "isomorphic-git": "^1.27.0",
+    "node-pty": "^1.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-resizable-panels": "^2.1.0",
+    "zod": "^3.24.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.7.0",
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "concurrently": "^9.0.0",
+    "electron": "^34.0.0",
+    "electron-builder": "^25.0.0",
+    "eslint": "^9.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

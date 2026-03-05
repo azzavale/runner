@@ -1,0 +1,32 @@
+appId: com.runner.app
+productName: Runner
+copyright: Copyright © 2026 Runner Contributors
+
+directories:
+  output: release
+
+files:
+  - dist/**/*
+  - "!node_modules/**/*"
+
+# Native modules and Agent SDK must be unpacked from asar
+asarUnpack:
+  - "node_modules/node-pty/**"
+  - "node_modules/@anthropic-ai/claude-agent-sdk/**"
+  - "node_modules/better-sqlite3/**"
+
+mac:
+  target:
+    - dmg
+    - zip
+  category: public.app-category.productivity
+
+win:
+  target:
+    - nsis
+
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Office

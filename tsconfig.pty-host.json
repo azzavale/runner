@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist/pty-host",
+    "rootDir": "src"
+  },
+  "include": ["src/pty-host/**/*", "src/shared/**/*"]
+}
