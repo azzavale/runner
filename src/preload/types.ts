@@ -1,5 +1,4 @@
 import type { PtyCreateOptions, PtyCreateResult, FileChangeEvent } from '@shared/types/ipc';
-import type { AgentQueryOptions, PermissionRequest, PermissionResponse, RunnerMode } from '@shared/types/agent';
 import type { WorkspaceFile } from '@shared/types/workspace';
 
 /** The typed API exposed to the renderer via window.runner */
@@ -12,16 +11,9 @@ export interface RunnerAPI {
     onData: (callback: (id: number, data: string) => void) => () => void;
     onExit: (callback: (id: number, exitCode: number) => void) => () => void;
   };
-  agent: {
-    query: (prompt: string, options?: AgentQueryOptions) => Promise<void>;
-    abort: () => Promise<void>;
-    setMode: (mode: RunnerMode) => Promise<void>;
-    onMessage: (callback: (message: unknown) => void) => () => void;
-    onPermissionRequest: (callback: (request: PermissionRequest) => void) => () => void;
-    respondToPermission: (response: PermissionResponse) => void;
-    onStatus: (callback: (status: string) => void) => () => void;
-  };
   workspace: {
+    getPath: () => Promise<string | null>;
+    selectFolder: () => Promise<string | null>;
     readFile: (path: string) => Promise<string>;
     writeFile: (path: string, content: string) => Promise<void>;
     listFiles: (directory: string, recursive?: boolean) => Promise<WorkspaceFile[]>;

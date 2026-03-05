@@ -1,10 +1,37 @@
-import { ipcMain } from 'electron';
+import { ipcMain, dialog, BrowserWindow } from 'electron';
 import { IPC_CHANNELS } from './ipc-registry';
+import ElectronStore from 'electron-store';
 import fs from 'fs/promises';
 import path from 'path';
-import { DEFAULT_WORKSPACE_ROOT } from '@shared/constants';
+import { WorkspaceService } from '../services/workspace-service';
+
+const store = new ElectronStore();
+
+function getWorkspacePath(): string | null {
+  return (store.get('workspacePath') as string) ?? null;
+}
 
 export function registerWorkspaceIpcHandlers(): void {
+  ipcMain.handle(IPC_CHANNELS.WORKSPACE_GET_PATH, () => {
+    return getWorkspacePath();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.WORKSPACE_SELECT_FOLDER, async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const result = await dialog.showOpenDialog(win!, {
+      properties: ['openDirectory', 'createDirectory'],
+      title: 'Choose Workspace Folder',
+    });
+    if (result.canceled || result.filePaths.length === 0) {
+      return null;
+    }
+    const selectedPath = result.filePaths[0];
+    store.set('workspacePath', selectedPath);
+    const ws = new WorkspaceService(selectedPath);
+    await ws.initialize();
+    return selectedPath;
+  });
+
   ipcMain.handle(
     IPC_CHANNELS.WORKSPACE_READ,
     async (_event, filePath: string) => {
@@ -26,29 +53,45 @@ export function registerWorkspaceIpcHandlers(): void {
     IPC_CHANNELS.WORKSPACE_LIST,
     async (_event, directory: string, recursive?: boolean) => {
       const fullPath = resolveWorkspacePath(directory);
-      const entries = await fs.readdir(fullPath, { withFileTypes: true });
-      return entries.map((entry) => ({
-        name: entry.name,
-        path: path.join(directory, entry.name),
-        type: entry.isDirectory() ? 'directory' : 'file',
-        extension: entry.isFile() ? path.extname(entry.name) : undefined,
-      }));
+      try {
+        const entries = await fs.readdir(fullPath, { withFileTypes: true });
+        return entries.map((entry) => ({
+          name: entry.name,
+          path: path.join(directory, entry.name),
+          type: entry.isDirectory() ? 'directory' : 'file',
+          extension: entry.isFile() ? path.extname(entry.name) : undefined,
+        }));
+      } catch (err) {
+        const code = err && typeof err === 'object' && 'code' in err ? (err as NodeJS.ErrnoException).code : '';
+        if (code === 'ENOENT') {
+          return [];
+        }
+        throw err;
+      }
     }
   );
 
   ipcMain.handle(
     IPC_CHANNELS.WORKSPACE_SEARCH,
     async (_event, query: string) => {
-      // TODO: Implement full-text search via SQLite FTS5
       return [];
     }
   );
+
+  ipcMain.handle(IPC_CHANNELS.SETTINGS_GET, (_event, key: string) => {
+    return store.get(key);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SETTINGS_SET, (_event, key: string, value: unknown) => {
+    store.set(key, value);
+  });
 }
 
 function resolveWorkspacePath(relativePath: string): string {
-  // Prevent path traversal
-  const resolved = path.resolve(DEFAULT_WORKSPACE_ROOT, relativePath);
-  if (!resolved.startsWith(DEFAULT_WORKSPACE_ROOT)) {
+  const root = getWorkspacePath();
+  if (!root) throw new Error('No workspace selected');
+  const resolved = path.resolve(root, relativePath);
+  if (!resolved.startsWith(root)) {
     throw new Error('Path traversal detected');
   }
   return resolved;

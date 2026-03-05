@@ -33,24 +33,11 @@ const api: RunnerAPI = {
       createSubscription(IPC_CHANNELS.PTY_EXIT, callback),
   },
 
-  agent: {
-    query: (prompt, options) =>
-      ipcRenderer.invoke(IPC_CHANNELS.AGENT_QUERY, prompt, options),
-    abort: () =>
-      ipcRenderer.invoke(IPC_CHANNELS.AGENT_ABORT),
-    setMode: (mode) =>
-      ipcRenderer.invoke(IPC_CHANNELS.AGENT_SET_MODE, mode),
-    onMessage: (callback) =>
-      createSubscription(IPC_CHANNELS.AGENT_MESSAGE, callback),
-    onPermissionRequest: (callback) =>
-      createSubscription(IPC_CHANNELS.AGENT_PERMISSION_REQUEST, callback),
-    respondToPermission: (response) =>
-      ipcRenderer.send(IPC_CHANNELS.AGENT_PERMISSION_RESPONSE, response),
-    onStatus: (callback) =>
-      createSubscription(IPC_CHANNELS.AGENT_STATUS, callback),
-  },
-
   workspace: {
+    getPath: () =>
+      ipcRenderer.invoke(IPC_CHANNELS.WORKSPACE_GET_PATH),
+    selectFolder: () =>
+      ipcRenderer.invoke(IPC_CHANNELS.WORKSPACE_SELECT_FOLDER),
     readFile: (path) =>
       ipcRenderer.invoke(IPC_CHANNELS.WORKSPACE_READ, path),
     writeFile: (path, content) =>

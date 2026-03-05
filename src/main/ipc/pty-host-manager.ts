@@ -1,4 +1,4 @@
-import { ChildProcess, fork } from 'child_process';
+import { ChildProcess, execSync, fork } from 'child_process';
 import type { PtyCreateOptions } from '@shared/types/ipc';
 
 /** Message types sent from main to PTY host */
@@ -18,6 +18,18 @@ type PtyHostEvent =
 type DataCallback = (id: number, data: string) => void;
 type ExitCallback = (id: number, exitCode: number) => void;
 
+/** Try to get system Node path; node-pty prebuilds often work better with it than Electron's Node */
+function getNodePath(): string | undefined {
+  try {
+    return execSync('command -v node 2>/dev/null || which node 2>/dev/null', {
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH ?? '' },
+    }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Manages the PTY host child process. Provides a typed API for
  * creating/writing/resizing/destroying PTY instances.
@@ -31,8 +43,10 @@ export class PtyHostManager {
   constructor(private scriptPath: string) {}
 
   start(): void {
+    const execPath = getNodePath();
     this.child = fork(this.scriptPath, [], {
       stdio: ['pipe', 'pipe', 'pipe', 'ipc'],
+      ...(execPath && { execPath }),
     });
 
     this.child.on('message', (msg: PtyHostEvent) => {
@@ -47,6 +61,10 @@ export class PtyHostManager {
           console.error(`[pty-host] PTY ${msg.id} error: ${msg.message}`);
           break;
       }
+    });
+
+    this.child.stderr?.on('data', (chunk: Buffer) => {
+      console.error(`[pty-host:stderr] ${chunk.toString().trimEnd()}`);
     });
 
     this.child.on('exit', (code) => {

@@ -1,58 +1,81 @@
 import { useEffect } from 'react';
 import { useUIStore } from '../stores/ui-store';
-import { useAgentStore } from '../stores/agent-store';
-import type { RunnerMode } from '@shared/types/agent';
+import { useTerminalStore } from '../stores/terminal-store';
 
-const MODE_CYCLE: RunnerMode[] = ['plan', 'act', 'auto'];
-
-/**
- * Global keyboard shortcut handler.
- * Manages app-level shortcuts that work regardless of focused panel.
- */
 export function useKeyboardShortcuts() {
-  const { toggleQuickNav, setActivePanel } = useUIStore();
-  const { currentMode, setMode } = useAgentStore();
+  const { toggleQuickNav, setActivePanel, toggleSidebar } = useUIStore();
+  const { addTab, removeTab, activeTabId, tabs, setActiveTab } = useTerminalStore();
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const isMod = e.metaKey || e.ctrlKey;
 
-      // Cmd+K: Quick nav (command palette)
+      // Cmd+K: Quick nav
       if (isMod && e.key === 'k') {
         e.preventDefault();
         toggleQuickNav();
         return;
       }
 
-      // Cmd+1/2/3: Focus panels
+      // Cmd+1: Focus navigation
       if (isMod && e.key === '1') {
         e.preventDefault();
         setActivePanel('navigation');
         return;
       }
+
+      // Cmd+2: Focus terminal
       if (isMod && e.key === '2') {
         e.preventDefault();
         setActivePanel('terminal');
         return;
       }
-      if (isMod && e.key === '3') {
+
+      // Cmd+B: Toggle sidebar
+      if (isMod && e.key === 'b') {
         e.preventDefault();
-        setActivePanel('context');
+        toggleSidebar();
         return;
       }
 
-      // Cmd+Shift+P: Cycle mode (Plan → Act → Auto)
-      if (isMod && e.shiftKey && e.key === 'P') {
+      // Cmd+T: New tab
+      if (isMod && e.key === 't') {
         e.preventDefault();
-        const currentIndex = MODE_CYCLE.indexOf(currentMode);
-        const nextMode = MODE_CYCLE[(currentIndex + 1) % MODE_CYCLE.length];
-        setMode(nextMode);
-        window.runner.agent.setMode(nextMode);
+        addTab();
+        return;
+      }
+
+      // Cmd+W: Close tab
+      if (isMod && e.key === 'w') {
+        e.preventDefault();
+        if (activeTabId) {
+          removeTab(activeTabId);
+        }
+        return;
+      }
+
+      // Cmd+Shift+[ : Previous tab
+      if (isMod && e.shiftKey && e.key === '[') {
+        e.preventDefault();
+        const idx = tabs.findIndex((t) => t.id === activeTabId);
+        if (idx > 0) {
+          setActiveTab(tabs[idx - 1].id);
+        }
+        return;
+      }
+
+      // Cmd+Shift+] : Next tab
+      if (isMod && e.shiftKey && e.key === ']') {
+        e.preventDefault();
+        const idx = tabs.findIndex((t) => t.id === activeTabId);
+        if (idx < tabs.length - 1) {
+          setActiveTab(tabs[idx + 1].id);
+        }
         return;
       }
     };
 
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [toggleQuickNav, setActivePanel, currentMode, setMode]);
+  }, [toggleQuickNav, setActivePanel, toggleSidebar, addTab, removeTab, activeTabId, tabs, setActiveTab]);
 }

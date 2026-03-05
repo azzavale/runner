@@ -7,6 +7,9 @@
  * Communication with the main process uses Node.js IPC (process.send / process.on).
  */
 
+// Restore PATH when launched from GUI context (e.g. double-click) where it may be minimal
+import 'fix-path';
+
 import { PtyManager } from './pty-manager';
 import type { PtyHostRequest, PtyHostEvent } from './types';
 

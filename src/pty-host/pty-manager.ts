@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import * as pty from 'node-pty';
 import type { PtyCreateOptions } from '@shared/types/ipc';
 import { DEFAULT_TERMINAL_SIZE } from '@shared/constants';
@@ -18,12 +20,13 @@ export class PtyManager {
     const shell = options.shell || this.getDefaultShell();
     const cols = options.cols || DEFAULT_TERMINAL_SIZE.cols;
     const rows = options.rows || DEFAULT_TERMINAL_SIZE.rows;
+    const cwd = this.resolveCwd(options.cwd);
 
-    const instance = pty.spawn(shell, [], {
+    const instance = pty.spawn(shell, ['-l'], {
       name: 'xterm-256color',
       cols,
       rows,
-      cwd: options.cwd || process.env.HOME || '/',
+      cwd,
       env: { ...process.env, ...options.env } as Record<string, string>,
     });
 
@@ -70,8 +73,30 @@ export class PtyManager {
     this.ptys.clear();
   }
 
+  private resolveCwd(cwd?: string): string {
+    const candidates = [
+      cwd,
+      process.env.HOME,
+      process.env.USERPROFILE,
+      '/',
+    ].filter(Boolean) as string[];
+    for (const dir of candidates) {
+      try {
+        if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
+          return path.resolve(dir);
+        }
+      } catch {
+        // Skip invalid paths
+      }
+    }
+    return '/';
+  }
+
   private getDefaultShell(): string {
     if (process.platform === 'win32') return 'powershell.exe';
-    return process.env.SHELL || '/bin/bash';
+    // Use system default paths to avoid posix_spawnp failures when $SHELL
+    // points to a path that fails in forked/Electron contexts (e.g. nvm paths)
+    if (process.platform === 'darwin') return '/bin/zsh';
+    return '/bin/bash';
   }
 }

@@ -9,21 +9,14 @@ export const IPC_CHANNELS = {
   PTY_DESTROY: 'pty:destroy',
   PTY_EXIT: 'pty:exit',
 
-  // Agent channels
-  AGENT_QUERY: 'agent:query',
-  AGENT_ABORT: 'agent:abort',
-  AGENT_MESSAGE: 'agent:message',
-  AGENT_PERMISSION_REQUEST: 'agent:permission-request',
-  AGENT_PERMISSION_RESPONSE: 'agent:permission-response',
-  AGENT_SET_MODE: 'agent:set-mode',
-  AGENT_STATUS: 'agent:status',
-
   // Workspace channels
   WORKSPACE_READ: 'workspace:read',
   WORKSPACE_WRITE: 'workspace:write',
   WORKSPACE_LIST: 'workspace:list',
   WORKSPACE_SEARCH: 'workspace:search',
   WORKSPACE_FILE_CHANGED: 'workspace:file-changed',
+  WORKSPACE_GET_PATH: 'workspace:getPath',
+  WORKSPACE_SELECT_FOLDER: 'workspace:selectFolder',
 
   // Settings channels
   SETTINGS_GET: 'settings:get',

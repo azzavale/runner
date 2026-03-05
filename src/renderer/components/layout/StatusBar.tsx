@@ -1,9 +1,6 @@
 import React from 'react';
-import { useAgentStore } from '../../stores/agent-store';
 
-export function StatusBar() {
-  const { status, currentMode, tokenUsage } = useAgentStore();
-
+export function StatusBar({ workspacePath }: { workspacePath: string }) {
   return (
     <div
       style={{
@@ -19,21 +16,8 @@ export function StatusBar() {
         fontFamily: 'var(--font-mono)',
       }}
     >
-      <div style={{ display: 'flex', gap: 'var(--space-lg)' }}>
-        <span>
-          Mode:{' '}
-          <span style={{ color: 'var(--accent)', textTransform: 'uppercase' }}>
-            {currentMode}
-          </span>
-        </span>
-        <span>Status: {status}</span>
-      </div>
-      <div style={{ display: 'flex', gap: 'var(--space-lg)' }}>
-        <span>
-          Tokens: {tokenUsage.input.toLocaleString()}↑{' '}
-          {tokenUsage.output.toLocaleString()}↓
-        </span>
-      </div>
+      <span>Runner</span>
+      <span>{workspacePath}</span>
     </div>
   );
 }

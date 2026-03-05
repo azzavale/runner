@@ -22,10 +22,21 @@ export function createMainWindow(): BrowserWindow {
   });
 
   if (isDev) {
-    win.loadURL(`http://localhost:${DEV_SERVER_PORT}`);
+    const devUrl = `http://localhost:${DEV_SERVER_PORT}`;
+    // Retry loading until Vite dev server is ready
+    const loadWithRetry = (attempt = 1) => {
+      win.loadURL(devUrl).catch(() => {
+        if (attempt < 30) {
+          setTimeout(() => loadWithRetry(attempt + 1), 300);
+        } else {
+          console.error('[main] Failed to connect to dev server after 30 attempts');
+        }
+      });
+    };
+    loadWithRetry();
     win.webContents.openDevTools({ mode: 'detach' });
   } else {
-    win.loadFile(path.join(__dirname, '../../renderer/index.html'));
+    win.loadFile(path.join(__dirname, '../../../renderer/index.html'));
   }
 
   return win;
