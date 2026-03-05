@@ -12,7 +12,7 @@ export function createMainWindow(): BrowserWindow {
     minHeight: 600,
     title: 'Runner',
     backgroundColor: '#0a0a0a',
-    titleBarStyle: 'hiddenInset',
+    titleBarStyle: 'default',
     webPreferences: {
       preload: path.join(__dirname, '../../preload/index.js'),
       contextIsolation: true,
