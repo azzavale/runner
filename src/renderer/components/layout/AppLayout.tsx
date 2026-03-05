@@ -3,6 +3,7 @@ import { PanelGroup, Panel, PanelResizeHandle } from 'react-resizable-panels';
 import { NavigationPanel } from '../navigation/NavigationPanel';
 import { TerminalPanel } from '../terminal/TerminalPanel';
 import { StatusBar } from './StatusBar';
+import { TitleBar } from './TitleBar';
 import { useUIStore } from '../../stores/ui-store';
 
 export function AppLayout({ workspacePath }: { workspacePath: string }) {
@@ -10,6 +11,7 @@ export function AppLayout({ workspacePath }: { workspacePath: string }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <TitleBar workspacePath={workspacePath} />
       <PanelGroup direction="horizontal" style={{ flex: 1 }}>
         {sidebarVisible && (
           <>
