@@ -7,7 +7,7 @@
   "author": "Runner Contributors",
   "scripts": {
     "postinstall": "chmod +x node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper 2>/dev/null || true",
-    "dev": "npx kill-port 5173 2>/dev/null || true && npm run build:main && npm run build:pty-host && concurrently \"npm run dev:main\" \"wait-on http://localhost:5173 && cross-env NODE_ENV=development electron .\" \"npm run dev:renderer\"",
+    "dev": "npx kill-port 5173 2>/dev/null || true && npm run build:main && npm run build:pty-host && concurrently \"npm run dev:main\" \"wait-on http://localhost:5173 && sleep 3 && cross-env NODE_ENV=development electron .\" \"npm run dev:renderer\"",
     "dev:main": "concurrently \"tsc -p tsconfig.main.json -w\" \"tsc-alias -p tsconfig.main.json -w\"",
     "dev:renderer": "vite",
     "build": "npm run build:main && npm run build:renderer && npm run build:pty-host",
